@@ -82,13 +82,21 @@ public class OkGoHelper {
 
     // Android 4.4 系统 TLS 栈只提供 SHA-1 系签名算法，现代服务端会拒绝握手。
     // 用 Conscrypt 提供现代 BoringSSL 实现（TLS 1.2/1.3 + 现代签名算法），证书校验仍走应用内的信任全部策略。
+    // 例外：YunOS 等魔改 ROM 的系统 SSL 内部实现被改动（协议表用 int[] 而非 String[]），
+    // Conscrypt 反射/类解析会抛 ClassCastException: int[] cannot be cast to String[]，
+    // 导致 App.onCreate 必崩（LCT100 实测）。白名单：仅在原版创维固件上注入，其它设备走系统栈。
     static {
-        try {
-            java.security.Security.insertProviderAt(org.conscrypt.Conscrypt.newProvider(), 1);
-            android.util.Log.i("TVBox-runtime", "conscrypt provider installed: " + org.conscrypt.Conscrypt.isAvailable());
-        } catch (Throwable th) {
-            android.util.Log.e("TVBox-runtime", "conscrypt init failed: " + th);
-            th.printStackTrace();
+        String brand = android.os.Build.BRAND == null ? "" : android.os.Build.BRAND.toLowerCase();
+        if (brand.contains("skyworth")) {
+            try {
+                java.security.Security.insertProviderAt(org.conscrypt.Conscrypt.newProvider(), 1);
+                android.util.Log.i("TVBox-runtime", "conscrypt provider installed: " + org.conscrypt.Conscrypt.isAvailable());
+            } catch (Throwable th) {
+                android.util.Log.e("TVBox-runtime", "conscrypt init failed: " + th);
+                th.printStackTrace();
+            }
+        } else {
+            android.util.Log.i("TVBox-runtime", "conscrypt skipped on brand=" + brand + " (non-Skyworth, use system TLS)");
         }
     }
 
