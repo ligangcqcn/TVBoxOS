@@ -19,9 +19,12 @@ import java.util.Map;
 public class QRCodeGen {
     public static Bitmap generateBitmap(String content, int width, int height, int padding) {
         QRCodeWriter qrCodeWriter = new QRCodeWriter();
-        Map<EncodeHintType, String> hints = new HashMap<>();
+        Map<EncodeHintType, Object> hints = new HashMap<>();
         hints.put(EncodeHintType.CHARACTER_SET, "utf-8");
-        hints.put(EncodeHintType.MARGIN, padding + "");
+        // zxing 的 MARGIN hint 必须是 Integer，传 String 会在严格校验的 ROM 上抛
+        // ClassCastException: java.lang.String cannot be cast to java.lang.Integer，
+        // 导致配置地址弹窗（ApiDialog）构造即崩，无法设置本地配置地址。
+        hints.put(EncodeHintType.MARGIN, padding);
         try {
             BitMatrix encode = qrCodeWriter.encode(content, BarcodeFormat.QR_CODE, width, height, hints);
             int[] pixels = new int[width * height];
