@@ -1123,14 +1123,23 @@ public class ApiConfig {
     }
 
     private final List<LiveSettingGroup> liveSettingGroupList = new ArrayList<>();
+    // YunOS(魔改 Android 4.4 libcore) 上 Arrays.asList -> new ArrayList<> 会抛
+    // ClassCastException: int[] cannot be cast to java.lang.Object[]（Arrays$ArrayList.toArray）
+    // 手工 add 绕开该路径。
+    private static ArrayList<String> newStringList(String... items) {
+        ArrayList<String> list = new ArrayList<String>(items.length);
+        for (String item : items) list.add(item);
+        return list;
+    }
+
     private void initLiveSettings() {
-        ArrayList<String> groupNames = new ArrayList<>(Arrays.asList("线路选择", "画面比例", "播放解码", "超时换源", "偏好设置", "多源切换", "配置切换"));
+        ArrayList<String> groupNames = newStringList("线路选择", "画面比例", "播放解码", "超时换源", "偏好设置", "多源切换", "配置切换");
         ArrayList<ArrayList<String>> itemsArrayList = new ArrayList<>();
         ArrayList<String> sourceItems = new ArrayList<>();
-        ArrayList<String> scaleItems = new ArrayList<>(Arrays.asList("默认", "16:9", "4:3", "填充", "原始", "裁剪"));
-        ArrayList<String> playerDecoderItems = new ArrayList<>(Arrays.asList("ijk硬解", "ijk软解", "exo"));
-        ArrayList<String> timeoutItems = new ArrayList<>(Arrays.asList("5s", "10s", "15s", "20s", "25s", "30s"));
-        ArrayList<String> personalSettingItems = new ArrayList<>(Arrays.asList("显示时间", "显示网速", "换台反转", "跨选分类"));
+        ArrayList<String> scaleItems = newStringList("默认", "16:9", "4:3", "填充", "原始", "裁剪");
+        ArrayList<String> playerDecoderItems = newStringList("ijk硬解", "ijk软解", "exo");
+        ArrayList<String> timeoutItems = newStringList("5s", "10s", "15s", "20s", "25s", "30s");
+        ArrayList<String> personalSettingItems = newStringList("显示时间", "显示网速", "换台反转", "跨选分类");
         ArrayList<String> yumItems = new ArrayList<>();
         ArrayList<String> liveApiHistoryItems = new ArrayList<>();
 
